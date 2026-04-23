@@ -4,12 +4,27 @@ services:
     build: ./backend
     ports:
       - "8000:8000"
+    depends_on:
+      - db
     environment:
-      - DATABASE_URL=sqlite:///./test.db
+      - MONGO_URL=mongodb://db:27017
+    volumes:
+      - ./backend:/app
 
   frontend:
     build: ./frontend
     ports:
       - "3000:3000"
-    stdin_open: true
-    tty: true
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  db:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:
